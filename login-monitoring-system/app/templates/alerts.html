@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sev_badge, alert_status, csrf %}
+{% block title %}Security Alerts{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><h1>Security alerts</h1><p class="muted">History of every alert raised by the detection rules.</p></div>
+</header>
+
+<form method="get" class="filters" data-autosubmit>
+  <select name="severity" aria-label="Severity">
+    <option value="">All severities</option>
+    {% for s in ['critical','high','medium','low'] %}<option value="{{ s }}" {{ 'selected' if severity == s }}>{{ s|capitalize }}</option>{% endfor %}
+  </select>
+  <select name="status" aria-label="Status">
+    <option value="">All statuses</option>
+    {% for s in ['open','acknowledged','resolved'] %}<option value="{{ s }}" {{ 'selected' if status == s }}>{{ s|capitalize }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-primary btn-sm" type="submit">Apply</button>
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('alerts.index') }}">Reset</a>
+</form>
+
+<div class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Time (UTC)</th><th>Severity</th><th>Type</th><th>Description</th><th>IP</th><th>User</th><th>Status</th>{% if current_user.is_admin %}<th>Update</th>{% endif %}</tr></thead>
+      <tbody>
+      {% for a in alerts %}
+        <tr>
+          <td class="mono">{{ a.timestamp }}</td>
+          <td>{{ sev_badge(a.severity) }}</td>
+          <td>{{ a.alert_type }}</td>
+          <td class="wrap">{{ a.description }}</td>
+          <td class="mono">{{ a.ip_address or '-' }}</td>
+          <td>{{ a.username or '-' }}</td>
+          <td>{{ alert_status(a.status) }}</td>
+          {% if current_user.is_admin %}
+          <td>
+            <form method="post" action="{{ url_for('alerts.update_status', alert_id=a.id) }}" class="row-form">
+              {{ csrf() }}
+              <select name="status" aria-label="New status">
+                {% for s in ['open','acknowledged','resolved'] %}<option value="{{ s }}" {{ 'selected' if a.status == s }}>{{ s|capitalize }}</option>{% endfor %}
+              </select>
+              <button class="btn btn-ghost btn-sm" type="submit">Save</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="empty">No alerts match. Alerts appear when a detection rule triggers.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

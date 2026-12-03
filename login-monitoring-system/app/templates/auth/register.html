@@ -1,0 +1,21 @@
+{% extends "auth_base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<h1 class="auth-title">Create account</h1>
+<p class="muted">The first account created becomes the administrator.</p>
+<form method="post" class="form" novalidate>
+  {{ csrf() }}
+  <label for="username">Username</label>
+  <input id="username" name="username" type="text" maxlength="30" autocomplete="username" value="{{ username or '' }}" required autofocus>
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" maxlength="120" autocomplete="email" value="{{ email or '' }}" required>
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" maxlength="128" autocomplete="new-password" required>
+  <p class="hint">At least 8 characters with upper case, lower case and a number.</p>
+  <label for="confirm">Confirm password</label>
+  <input id="confirm" name="confirm" type="password" maxlength="128" autocomplete="new-password" required>
+  <button class="btn btn-primary btn-block" type="submit">Create account</button>
+</form>
+<p class="muted auth-alt">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+{% endblock %}

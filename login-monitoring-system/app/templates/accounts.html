@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Account Management{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><h1>Account management</h1><p class="muted">Registered users and their lock status.</p></div>
+</header>
+<div class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Failed attempts</th><th>Created (UTC)</th>{% if current_user.is_admin %}<th>Action</th>{% endif %}</tr></thead>
+      <tbody>
+      {% for u in users %}
+        <tr>
+          <td>{{ u.row.username }}</td><td>{{ u.row.email }}</td><td>{{ u.row.role|capitalize }}</td>
+          <td>{% if u.locked %}<span class="badge b-red">Locked until {{ u.row.locked_until }}</span>{% else %}<span class="badge b-green">Active</span>{% endif %}</td>
+          <td>{{ u.row.failed_attempts }}</td>
+          <td class="mono">{{ u.row.created_at }}</td>
+          {% if current_user.is_admin %}
+          <td>
+            {% if u.locked or u.row.failed_attempts %}
+            <form method="post" action="{{ url_for('accounts.unlock', user_id=u.row.id) }}" data-confirm="Unlock {{ u.row.username }}?">
+              {{ csrf() }}<button class="btn btn-ghost btn-sm" type="submit">Unlock</button>
+            </form>
+            {% else %}<span class="muted">-</span>{% endif %}
+          </td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Lockout log</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Time (UTC)</th><th>Event</th><th>Username</th><th>IP</th><th>Details</th></tr></thead>
+      <tbody>
+      {% for e in events %}
+        <tr>
+          <td class="mono">{{ e.timestamp }}</td>
+          <td><span class="badge {{ 'b-red' if e.event_type == 'lock' else 'b-green' }}">{{ e.event_type|capitalize }}</span></td>
+          <td>{{ e.username }}</td><td class="mono">{{ e.ip_address or '-' }}</td><td class="wrap">{{ e.details }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="empty">No lockouts recorded.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

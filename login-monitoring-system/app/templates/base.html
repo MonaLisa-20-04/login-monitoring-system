@@ -1,0 +1,39 @@
+{# Import both flash_messages (used in main content) AND csrf (used in the logout
+   form below). Removing csrf from this import will silently break the logout form. #}
+{% from "_macros.html" import flash_messages, csrf %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} | LoginGuard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="brand-mark"></span><span>LoginGuard</span></div>
+    <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle menu">Menu</button>
+    <nav class="nav">
+      {% set items = [('dashboard.index','Dashboard','dashboard'), ('history.index','Login History','history'),
+                      ('alerts.index','Security Alerts','alerts'), ('ips.index','Suspicious IPs','ips'),
+                      ('accounts.index','Account Management','accounts'), ('settings.index','Settings','settings')] %}
+      {% for endpoint, label, bp in items %}
+      <a href="{{ url_for(endpoint) }}" class="{{ 'active' if request.blueprint == bp else '' }}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <div class="user-box">
+      <div class="user-name">{{ current_user.username }}</div>
+      <div class="user-role">{{ current_user.role|capitalize }}</div>
+      <form method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}<button class="btn btn-ghost btn-sm" type="submit">Sign out</button></form>
+    </div>
+  </aside>
+  <main class="main">
+    {{ flash_messages() }}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

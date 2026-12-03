@@ -1,0 +1,12 @@
+{% extends "base.html" if current_user.is_authenticated else "auth_base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="error-box">
+  <div class="error-code">{{ code }}</div>
+  <h1 class="auth-title">{{ title }}</h1>
+  <p class="muted">{{ message }}</p>
+  {# 'index' is the app-level root route defined in app/__init__.py.
+     If it is ever moved into a blueprint, update this endpoint name to match. #}
+  <a class="btn btn-primary" href="{{ url_for('index') }}">Back to start</a>
+</div>
+{% endblock %}

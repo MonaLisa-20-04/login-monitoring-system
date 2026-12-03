@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><h1>Security dashboard</h1><p class="muted">Live view of login activity. All times are UTC.</p></div>
+  <div class="muted small" id="updated">Loading…</div>
+</header>
+
+<section class="threat threat-normal" id="threat" aria-live="polite">
+  <span class="pulse"></span>
+  <div><strong>Threat level: <span id="threat-level">…</span></strong><div class="muted small" id="threat-text"></div></div>
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('alerts.index', status='open') }}">Review open alerts</a>
+</section>
+
+<section class="kpis">
+  <div class="kpi"><div class="kpi-label">Total attempts</div><div class="kpi-value" id="kpi-total">0</div></div>
+  <div class="kpi kpi-green"><div class="kpi-label">Successful</div><div class="kpi-value" id="kpi-success">0</div></div>
+  <div class="kpi kpi-red"><div class="kpi-label">Failed</div><div class="kpi-value" id="kpi-failed">0</div></div>
+  <div class="kpi kpi-amber"><div class="kpi-label">Suspicious</div><div class="kpi-value" id="kpi-suspicious">0</div></div>
+  <div class="kpi kpi-blue"><div class="kpi-label">Locked accounts</div><div class="kpi-value" id="kpi-locked">0</div></div>
+</section>
+
+<section class="grid-charts">
+  <div class="panel chart-wide"><h2>Attempts per hour (last 24 hours)</h2><div class="chart-box"><canvas id="chart-hourly"></canvas></div></div>
+  <div class="panel"><h2>Success vs failed</h2><div class="chart-box"><canvas id="chart-status"></canvas></div></div>
+  <div class="panel"><h2>Top IPs by failed attempts</h2><div class="chart-box"><canvas id="chart-ips"></canvas></div></div>
+</section>
+
+<section class="grid-two">
+  <div class="panel">
+    <h2>Recent login activity</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Time</th><th>Username</th><th>IP address</th><th>Status</th><th>Reason</th></tr></thead>
+        <tbody id="recent-body"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Latest alerts</h2>
+    <ul class="alert-list" id="alert-list"><li class="empty">Loading…</li></ul>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vendor/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

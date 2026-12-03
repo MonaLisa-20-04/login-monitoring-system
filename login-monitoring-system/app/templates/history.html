@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Login History{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><h1>Login history</h1><p class="muted">{{ total }} matching attempt{{ '' if total == 1 else 's' }}. Times are UTC.</p></div>
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('history.export', **active) }}">Export CSV</a>
+</header>
+
+<form method="get" class="filters" data-autosubmit>
+  <input type="search" name="q" placeholder="Search username or IP" value="{{ filters.q }}" maxlength="64" aria-label="Search">
+  <select name="status" aria-label="Status">
+    <option value="">All statuses</option>
+    <option value="Success" {{ 'selected' if filters.status == 'Success' }}>Successful</option>
+    <option value="Failed" {{ 'selected' if filters.status == 'Failed' }}>Failed</option>
+  </select>
+  <select name="suspicious" aria-label="Security flag">
+    <option value="">All attempts</option>
+    <option value="1" {{ 'selected' if filters.suspicious == '1' }}>Suspicious only</option>
+  </select>
+  <label class="inline">From <input type="date" name="date_from" value="{{ filters.date_from }}"></label>
+  <label class="inline">To <input type="date" name="date_to" value="{{ filters.date_to }}"></label>
+  <button class="btn btn-primary btn-sm" type="submit">Apply</button>
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('history.index') }}">Reset</a>
+</form>
+
+<div class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Time (UTC)</th><th>Username</th><th>IP address</th><th>Status</th><th>Failure reason</th><th>Security flag</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td class="mono">{{ r.timestamp }}</td>
+          <td>{{ r.username }}</td>
+          <td class="mono">{{ r.ip_address }}</td>
+          <td>{{ status_badge(r.status) }}</td>
+          <td>{{ r.failure_reason or '-' }}</td>
+          <td>{% if r.is_suspicious %}<span class="badge b-amber">Suspicious</span>{% else %}<span class="muted">-</span>{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="empty">No attempts match these filters. Clear the filters or load demo data.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pages > 1 %}
+  <nav class="pager" aria-label="Pages">
+    {% if page > 1 %}<a class="btn btn-ghost btn-sm" href="{{ url_for('history.index', page=page-1, **active) }}">Previous</a>{% endif %}
+    <span class="muted small">Page {{ page }} of {{ pages }}</span>
+    {% if page < pages %}<a class="btn btn-ghost btn-sm" href="{{ url_for('history.index', page=page+1, **active) }}">Next</a>{% endif %}
+  </nav>
+  {% endif %}
+</div>
+{% endblock %}

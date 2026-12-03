@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><h1>Settings</h1><p class="muted">Detection and lockout policy. {% if not current_user.is_admin %}Only administrators can change these values.{% endif %}</p></div>
+</header>
+<div class="panel">
+  <form method="post" action="{{ url_for('settings.save') }}" class="settings-form">
+    {{ csrf() }}
+    {% for key, m in meta.items() %}
+    <div class="setting">
+      <label for="{{ key }}">{{ m[0] }}</label>
+      <input id="{{ key }}" name="{{ key }}" type="number" min="{{ m[2] }}" max="{{ m[3] }}" value="{{ values[key] }}" {{ 'disabled' if not current_user.is_admin }} required>
+      <p class="hint">{{ m[1] }} Allowed: {{ m[2] }} to {{ m[3] }}.</p>
+    </div>
+    {% endfor %}
+    {% if current_user.is_admin %}
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Save settings</button>
+      <button class="btn btn-ghost" type="submit" formaction="{{ url_for('settings.reset') }}" formnovalidate>Restore defaults</button>
+    </div>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}

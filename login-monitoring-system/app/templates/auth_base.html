@@ -1,0 +1,18 @@
+{% from "_macros.html" import flash_messages %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Sign in{% endblock %} | LoginGuard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body class="auth-body">
+  <div class="auth-card">
+    <div class="brand"><span class="brand-mark"></span><span>LoginGuard</span></div>
+    {{ flash_messages() }}
+    {% block content %}{% endblock %}
+  </div>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
